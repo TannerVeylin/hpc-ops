@@ -244,3 +244,31 @@ Contributions are welcome! If you've found a kernel bug or built a faster operat
 ⭐ **Star this repo** to follow our progress.
 We're continuously improving performance to make your LLM inference faster and more efficient.
 More improvements are on the way.
+
+
+## Connection Pool
+
+hpc-ops uses HikariCP — the fastest JDBC pool on the JVM.
+
+### Production Settings
+```yaml
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 20           # CPU-cores * 2 + disk
+      minimum-idle: 5
+      connection-timeout: 30000       # 30s
+      idle-timeout: 600000           # 10min
+      max-lifetime: 1800000          # 30min (must be < DB connection limit)
+      leak-detection-threshold: 60000 # Log if connection held > 60s
+```
+
+### Sizing Formula
+```
+max-pool-size = ((cpu-count * 2) + effective-disk-count)
+# For 8 cores with SSD → 8*2 + 4 = 20
+```
+
+### Monitor
+- `hikaricp_connections_active` — should stay below max
+- `hikaricp_connections_pending` — growing = pool too small
